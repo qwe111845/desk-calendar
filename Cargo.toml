@@ -1,0 +1,78 @@
+[package]
+name = "desk-calendar"
+version = "1.4.3"
+edition = "2024"
+description = "Windows 桌面掛件行事曆"
+
+[dependencies]
+anyhow = "1"
+chrono = { version = "0.4.46", features = ["serde"] }
+chrono-tz = "0.10.4"
+csv = "1"
+eframe = { version = "0.38.1", default-features = false, features = ["glow", "wgpu_no_default_features", "default_fonts", "accesskit", "clipboard", "system_fonts", "links"] }
+egui = "0.38.1"
+encoding_rs = "0.8.44"
+raw-window-handle = "0.6"
+rfd = "0.18"
+rrule = "0.14"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tray-icon = { version = "0.29", default-features = false }
+tyme4rs = "1.5.3"
+ureq = { version = "3.6", default-features = false, features = ["native-tls", "gzip", "win-system-proxy"] }
+# 只為了替 eframe 打開 DX12：沒有 OpenGL 2.0 的電腦改用它，沒有顯示卡時由 Windows 內建的軟體繪圖代勞。
+wgpu = { version = "30", default-features = false, features = ["dx12"] }
+uuid = { version = "1", features = ["v4"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_UI_Shell", "Win32_System_Threading", "Win32_System_Registry", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_UI_Input_KeyboardAndMouse", "Win32_Security", "Win32_UI_HiDpi"] }
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Com", "Win32_System_Variant", "Win32_UI_Accessibility"] }
+
+# 採用 Rust 官方較嚴格的一組檢查；不採用的在下面寫明原因。
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+clone_on_ref_ptr = "warn"
+dbg_macro = "warn"
+rc_buffer = "warn"
+string_add = "warn"
+todo = "warn"
+undocumented_unsafe_blocks = "warn"
+unwrap_used = "warn"
+# 畫面座標、像素與 Win32 參數的範圍都很小，逐一檢查只會更難讀；使用者輸入的數字要用 try_from。
+cast_possible_truncation = "allow"
+cast_possible_wrap = "allow"
+cast_precision_loss = "allow"
+cast_sign_loss = "allow"
+# Win32 的常數與函式太多，逐一列出反而難讀。
+wildcard_imports = "allow"
+# 繪圖程式慣用 x、y、w、h 這類短名稱。
+many_single_char_names = "allow"
+similar_names = "allow"
+# 設定項目本來就是一個個開關。
+struct_excessive_bools = "allow"
+# 畫面由上往下一段段畫，拆開反而要來回找。
+too_many_lines = "allow"
+# 省下的只是一次小配置，換來的寫法比較難讀。
+assigning_clones = "allow"
+format_collect = "allow"
+format_push_string = "allow"
+# 要改寫成和 `[] as [T; 0]` 比較，比 is_empty 難讀。
+assert_is_empty = "allow"
+# 這是執行檔，沒有對外的函式庫介面。
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+must_use_candidate = "allow"
+
+[profile.dev.package."*"]
+opt-level = 1
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
+
+[build-dependencies]
+winresource = "0.1"
+
+[dev-dependencies]
+egui_kittest = { version = "0.38", default-features = false }

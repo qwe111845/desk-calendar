@@ -1,0 +1,4 @@
+# 檔案原樣保存，不轉換換行（測試資料與含 BOM 的腳本要逐位元組相同）。
+* -text
+# 內網網址只留在公司的專案，匯出到 GitHub 時不帶。
+installer/intranet.json export-ignore
